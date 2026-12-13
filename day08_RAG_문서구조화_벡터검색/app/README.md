@@ -84,17 +84,17 @@ uv run python -m streamlit run app/presentation/streamlit_app.py       # 검색 
 
 - [ ] 실행 준비: 8일차 폴더의 `.env` 에 `UPSTAGE_API_KEY` 와 `SUPABASE_DB_URL`(Supabase 세션 풀러의 DB 접속 주소)이 있는지 봅니다. 노트북 03 에서 쓴 파일과 같습니다. 값이 비어 있으면 실행할 때 `.env 파일에 ... 한 줄을 적고` 로 시작하는 안내가 나옵니다
 - [ ] `infrastructure/pdf_loader.py` 구현: PDF 읽기와 청크 나누기
-    - [ ] TODO 1 `load_pages`: PyPDFLoader 로 PDF 를 쪽마다 Document 하나로 읽기 `[노트북 01 함께 따라 하기 1-1]`
-    - [ ] TODO 2 `split_pages`: 설정의 청크 크기와 겹침으로 RecursiveCharacterTextSplitter 를 만들어 쪽 Document 들을 청크로 나누기 `[노트북 01 함께 따라 하기 1-2, 1-3]`
+    - [ ] TODO 1 `load_pages`: PyPDFLoader 로 PDF 를 쪽마다 Document 하나로 읽기
+    - [ ] TODO 2 `split_pages`: 설정의 청크 크기와 겹침으로 RecursiveCharacterTextSplitter 를 만들어 쪽 Document 들을 청크로 나누기
 - [ ] `infrastructure/vector_store.py` 구현: 청크 테이블을 가리키는 store
-    - [ ] TODO 3 `open_store`: 엔진, Solar 임베딩 모델, 테이블 이름, 열로 둔 메타데이터(source, page, topic)로 PGVectorStore 만들기. 테이블을 만드는 `create_table` 은 제공합니다 `[노트북 03 준비 1-3 데이터베이스 연결]`
+    - [ ] TODO 3 `open_store`: 엔진, Solar 임베딩 모델, 테이블 이름, 열로 둔 메타데이터(source, page, topic)로 PGVectorStore 만들기. 테이블을 만드는 `create_table` 은 제공합니다
 - [ ] `application/build_service.py` 구현: 벡터 DB 구축 서비스
-    - [ ] TODO 4 `label_chunks`: 청크 metadata 의 page 를 원본 쪽 번호로, source 를 PDF 파일 이름으로 바꾸고, TOPICS 대응으로 제도 이름 topic 붙이기 `[노트북 01 함께 따라 하기 1-1, 1-4 / 노트북 03 기초 1-2]`
-    - [ ] TODO 5 `build_vector_db`: PDF 읽기, 청크 나누기, 테이블 만들기를 차례로 호출하고 store.add_documents 로 적재하기 `[노트북 03 기초 1-3, 1-4 적재]`
+    - [ ] TODO 4 `label_chunks`: 청크 metadata 의 page 를 원본 쪽 번호로, source 를 PDF 파일 이름으로 바꾸고, TOPICS 대응으로 제도 이름 topic 붙이기
+    - [ ] TODO 5 `build_vector_db`: PDF 읽기, 청크 나누기, 테이블 만들기를 차례로 호출하고 store.add_documents 로 적재하기
     - [ ] 중간 확인: `uv run python -m app.presentation.build_db` 로 첫 청크, 적재한 청크 수, 테이블의 행 수가 나오는지 봅니다
 - [ ] `application/search_service.py` 구현: 검색과 답 생성 서비스
-    - [ ] TODO 6 `search`: 제도(topic)를 골랐으면 필터 딕셔너리를 만들어 similarity_search_with_score 의 filter 로 넘기고(메타데이터 필터링), 가까운 청크 k개의 1 - 거리로 코사인 유사도를 구해 SearchHit 에 담기 `[노트북 03 기초 2 유사도 검색과 메타데이터 필터링]`
-    - [ ] TODO 7 `answer`: 근거 번호와 쪽 번호를 붙인 근거 글을 만들어 질문과 함께 보내고, 답 글과 쪽 번호를 Answer 에 담기. 시스템 프롬프트 `ANSWER_PROMPT` 는 제공합니다 `[노트북 03 기초 3-1~3-3 검색 결과로 답하기, 응용 2-1 쪽 번호가 붙은 답]`
+    - [ ] TODO 6 `search`: 제도(topic)를 골랐으면 필터 딕셔너리를 만들어 similarity_search_with_score 의 filter 로 넘기고(메타데이터 필터링), 가까운 청크 k개의 1 - 거리로 코사인 유사도를 구해 SearchHit 에 담기
+    - [ ] TODO 7 `answer`: 근거 번호와 쪽 번호를 붙인 근거 글을 만들어 질문과 함께 보내고, 답 글과 쪽 번호를 Answer 에 담기. 시스템 프롬프트 `ANSWER_PROMPT` 는 제공합니다
 - [ ] 실행 확인: `uv run python -m streamlit run app/presentation/streamlit_app.py` 로 연 화면에서 질문해 검색 결과와 쪽 번호가 나오는지, "Solar 로 근거 번호가 붙은 답 만들기"를 켜면 답 마지막 줄에 근거 번호가 붙는지 봅니다. 화면에 `app_chunks 테이블이 없습니다` 가 나오면 벡터 DB 구축을 먼저 실행합니다. topic 열을 더하기 전에 만든 `app_chunks` 테이블이 있으면 `Metadata column, topic, does not exist.` 가 나옵니다. 벡터 DB 구축을 다시 실행하면 테이블을 지우고 topic 열이 있는 테이블로 새로 만듭니다
 
 ## 확인할 것
