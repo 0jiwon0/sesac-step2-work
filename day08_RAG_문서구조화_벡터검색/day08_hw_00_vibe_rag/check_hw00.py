@@ -21,7 +21,7 @@ HERE = Path(__file__).resolve().parent
 OUT = HERE / "outputs"
 CHECKS = json.loads((HERE / "data" / "checks.json").read_text(encoding="utf-8"))
 PAGES = json.loads((HERE / "data" / "pages.json").read_text(encoding="utf-8"))
-ORIGINAL_PAGES = set(PAGES.values())  # 원본 쪽 번호 20~42
+ORIGINAL_PAGES = set(PAGES.values())  # 원본 쪽 번호
 SECTIONS = json.loads((HERE / "data" / "sections.json").read_text(encoding="utf-8"))  # 절 이름: [처음 쪽, 마지막 쪽]
 RECORD_TITLES = ("**내 선택 기록**", "**평가 기록**")  # README.md 에서 학생이 채우는 기록 칸 묶음의 제목
 RECORD_COUNT = 7  # 1~6단계의 내 선택 기록 6곳과 7단계의 평가 기록 1곳
@@ -56,7 +56,7 @@ def doc_problems(items, name):
             break
         page = item["metadata"].get("page")
         if not isinstance(page, int) or page not in ORIGINAL_PAGES:
-            problems.append(f"{name} 의 {n}번째 항목의 metadata page 가 {page!r} 입니다. 원본 쪽 번호(20~42)를 정수로 넣습니다(data/pages.json)")
+            problems.append(f"{name} 의 {n}번째 항목의 metadata page 가 {page!r} 입니다. 원본 쪽 번호를 정수로 넣습니다(data/pages.json)")
             break
         section = item["metadata"].get("section")
         if section != section_of(page):
