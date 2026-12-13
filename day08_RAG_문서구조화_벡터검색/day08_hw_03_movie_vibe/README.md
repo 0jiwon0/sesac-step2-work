@@ -132,17 +132,6 @@ day08_hw_03_movie_vibe/
 - [ ] 화면에서 질문 3개를 넣고 대화가 쌓인 화면을 캡처해 `outputs/` 에 저장하기
 - [ ] commit
 
-<details>
-<summary>힌트</summary>
-
-- 근거는 확인한 것으로 적습니다. 받은 데이터에서 본 사실, 작은 비교 실험의 출력, TMDB 문서와 Context7 로 찾은 LangChain 문서 같은 공식 문서, 노트북 결과가 근거입니다
-- TMDB 는 계정 설정의 API 메뉴에서 키를 신청했습니다. 2026-12-13 에 [Getting Started](https://developer.themoviedb.org/docs/getting-started) 와 [Authentication](https://developer.themoviedb.org/docs/authentication-application) 문서로 확인했습니다. 신청 화면은 컴퓨터 브라우저에서 엽니다
-- 조건으로 영화를 고르는 API 는 [Discover Movie](https://developer.themoviedb.org/reference/discover-movie) 이고, `language` 를 주지 않으면 영어로 받습니다. 결과의 장르는 번호로 오니 1단계의 장르 목록으로 이름으로 바꿉니다
-- 개봉 월을 정수로 두면 범위 조건을 걸 수 있습니다. 장르 이름이 받은 장르 목록과 한 글자라도 다르면 필터 결과가 0편이 됩니다
-- Streamlit 은 입력할 때마다 파일을 위에서 아래로 다시 실행하므로 지난 대화는 `st.session_state` 에 담아 다시 그립니다. `@st.cache_resource` 를 붙인 함수는 앱이 켜져 있는 동안 한 번만 실행됩니다
-
-</details>
-
 ## 05. 선택 기록
 
 단계마다 아래 세 줄을 내 말로 직접 적습니다. 근거에는 무엇을 확인했는지와 그 결과를 숫자나 출력, 문서 링크로 적습니다. API 키 값은 적지 않습니다. 6단계에는 대화 화면에서 물을 질문 3개도 적습니다.
