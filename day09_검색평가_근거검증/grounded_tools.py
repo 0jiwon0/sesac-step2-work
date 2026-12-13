@@ -5,7 +5,7 @@
 - UNKNOWN: 문서에서 근거를 찾지 못했을 때 돌려주는 글입니다.
 - DEFAULT_THRESHOLD: 의미 검색 1위 유사도의 기준 기본값입니다. 노트북에서는 THRESHOLD 변수로 바꿔 봅니다.
 - llm: 처음 쓸 때 만들어지는 모델입니다(가져오기만 할 때는 UPSTAGE_API_KEY 가 필요 없습니다).
-- judge_grounded: 답의 내용이 근거 청크에 있는지 판정해 Verdict 로 돌려줍니다.
+- judge_grounded: 답의 내용이 검색된 문서에 있는지 판정해 Verdict 로 돌려줍니다.
 """
 
 from typing import Literal
@@ -33,19 +33,19 @@ class LazyChat:
 
 
 llm = LazyChat()
-JUDGE_RULE = "질문과 답, 근거 청크를 보고 답의 내용이 근거 청크에 적혀 있는지 판정한다. 적혀 있으면 근거 있음, 없거나 다르면 근거 없음이다. 근거 있음이면 근거 문장을 청크에서 그대로 옮겨 적는다."
+JUDGE_RULE = "질문과 답, 검색된 문서를 보고 답의 내용이 검색된 문서에 적혀 있는지 판정한다. 적혀 있으면 근거 있음, 없거나 다르면 근거 없음이다. 근거 있음이면 근거 문장을 청크에서 그대로 옮겨 적는다."
 
 
 class Verdict(BaseModel):
-    """답이 근거 청크에 있는지에 대한 판정입니다."""
+    """답이 검색된 문서에 있는지에 대한 판정입니다."""
 
-    verdict: Literal["근거 있음", "근거 없음"] = Field(description="답의 내용이 근거 청크에 있으면 근거 있음, 없으면 근거 없음")
+    verdict: Literal["근거 있음", "근거 없음"] = Field(description="답의 내용이 검색된 문서에 있으면 근거 있음, 없으면 근거 없음")
     evidence_sentence: str | None = Field(default=None, description="답을 뒷받침하는 근거 문장을 청크에서 그대로 옮긴 글, 없으면 비움")
     reason: str = Field(description="판정한 까닭 한 문장")
 
 
 def judge_grounded(question, answer, docs):
-    """답의 내용이 근거 청크에 있는지 판정합니다. 판정을 읽지 못하면 None 을 돌려줍니다."""
+    """답의 내용이 검색된 문서에 있는지 판정합니다. 판정을 읽지 못하면 None 을 돌려줍니다."""
     parts = [f"[근거 {n}, 쪽 {doc.metadata['page']}]\n{doc.page_content}" for n, doc in enumerate(docs, start=1)]  # 청크마다 번호와 쪽을 붙입니다
     messages = [SystemMessage(JUDGE_RULE), HumanMessage("[근거]\n" + "\n\n".join(parts) + f"\n\n질문: {question}\n답: {answer}")]
     result = llm.with_structured_output(Verdict, include_raw=True).invoke(messages)  # 판정을 Verdict 로 받습니다
