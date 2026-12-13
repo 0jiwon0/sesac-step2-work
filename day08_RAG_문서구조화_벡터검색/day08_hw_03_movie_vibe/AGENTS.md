@@ -52,8 +52,3 @@
 - 결과를 맞추려고 영화 제목을 코드에 적어 넣지 않습니다.
 - 찾지 않은 영화나 근거에 없는 정보를 추천 답에 지어내지 않습니다.
 - `.env` 를 열지 않고, 키 값과 요청 헤더를 코드, 출력, 파일, 화면에 쓰지 않습니다.
-
-## 출처
-코딩 원칙은 forrestchang/andrej-karpathy-skills 의 `CLAUDE.md` 를 줄여 옮겼습니다. 이 저장소는 MIT 라이선스이고, 바탕은 Andrej Karpathy 의 2026-01-26 X 글입니다.
-- https://github.com/forrestchang/andrej-karpathy-skills
-- https://x.com/karpathy/status/2015883857489522876

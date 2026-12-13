@@ -47,8 +47,3 @@
 - 평가 문항의 정답 낱말이나 정답 쪽을 코드에 넣어 결과를 맞추지 않습니다.
 - 문서에 없는 내용을 답에 지어내지 않습니다.
 - `.env` 를 열지 않고, 키와 DB 접속 주소를 코드, 출력, 파일에 쓰지 않습니다.
-
-## 출처
-코딩 원칙은 forrestchang/andrej-karpathy-skills 의 `CLAUDE.md` 를 줄여 옮겼습니다. 이 저장소는 MIT 라이선스이고, 바탕은 Andrej Karpathy 의 2026-01-26 X 글입니다.
-- https://github.com/forrestchang/andrej-karpathy-skills
-- https://x.com/karpathy/status/2015883857489522876
