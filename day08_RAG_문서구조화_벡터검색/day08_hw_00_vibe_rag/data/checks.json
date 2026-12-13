@@ -1,0 +1,32 @@
+[
+  {
+    "question": "국민취업지원제도 Ⅰ유형에서 부양가족이 없는 참여자가 받는 구직촉진수당은 한 달에 얼마입니까?",
+    "answer_word": "60만 원",
+    "answer_page": 20,
+    "from_table": true
+  },
+  {
+    "question": "국민내일배움카드로 훈련을 받을 때 근로장려금 수급자는 훈련비를 최대 몇 퍼센트까지 지원받습니까?",
+    "answer_word": "92.5%",
+    "answer_page": 21,
+    "from_table": true
+  },
+  {
+    "question": "창업기숙사 서울센터의 정원은 몇 명입니까?",
+    "answer_word": "53명",
+    "answer_page": 26,
+    "from_table": true
+  },
+  {
+    "question": "해외일경험지원사업(WELL)으로 호주에 가면 국가별 지원금은 얼마입니까?",
+    "answer_word": "200만 원",
+    "answer_page": 29,
+    "from_table": true
+  },
+  {
+    "question": "청년월세 지원으로 받을 수 있는 임대료 지원 한도는 모두 얼마입니까?",
+    "answer_word": "480만 원",
+    "answer_page": 42,
+    "from_table": false
+  }
+]

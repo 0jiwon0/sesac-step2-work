@@ -16,3 +16,6 @@ __pycache__/
 # 일차 폴더의 실행 결과
 day*/outputs/*
 !day*/outputs/.gitkeep
+
+# 노트북과 과제의 Chroma 가 만드는 저장 폴더(SQLite 파일)
+chroma_db/
