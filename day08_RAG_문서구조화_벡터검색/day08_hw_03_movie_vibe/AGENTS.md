@@ -42,7 +42,7 @@
 - Chroma 와 `PGVectorStore` 는 받는 메타데이터 값과 필터 연산자가 다릅니다. 메타데이터를 정할 때 학생이 고를 벡터 DB 가 받는지 함께 확인합니다.
 - 필터를 건 검색과 걸지 않은 검색의 결과를 함께 보여 줍니다.
 - 대화 화면은 `streamlit_app.py` 에 이어 만들고, 답을 만드는 자리에서는 6단계 추천 함수를 부르기만 합니다. 검색과 프롬프트 코드는 화면 파일에 넣지 않습니다.
-- 대화 화면 아래에 `data/SOURCE.md` 의 출처 문구를 둡니다.
+- 대화 화면 아래의 TMDB 출처 문구를 지우지 않습니다.
 - Supabase 를 쓰면 이 과제용 새 테이블을 만들고, 8일차의 `chunks` 테이블은 건드리지 않습니다. Chroma 는 `chroma_db/` 에 저장합니다.
 - 실행은 이 폴더에서 `uv run python 파일이름.py`, 화면은 `uv run python -m streamlit run streamlit_app.py` 로 합니다.
 - 코드는 쉽게 쓰고, 핵심 줄에만 짧은 한국어 주석을 답니다. try/except 는 학생이 요청할 때만 넣습니다.

@@ -87,8 +87,8 @@ PDF를 문서 파싱(Document Parse)하고 청크로 나눠 벡터 DB(Supabase p
 - `data/together/pages.json`: `flexible_work.pdf`의 쪽(1~6)이 원본 매뉴얼의 몇 쪽(25, 26, 49, 50, 71, 72)인지 적은 대응표입니다.
 - 위 두 파일은 국가가 업무상 작성해 공표한 공공저작물(저작권법 제24조의2)이라 출처를 밝혀 씁니다.
 - 노트북 03 함께 따라 하기의 서울 교통 문서: 한국어 위키백과 「기후동행카드」(https://ko.wikipedia.org/wiki/기후동행카드), 「한강버스」(https://ko.wikipedia.org/wiki/한강버스) 문서의 절을 줄여 옮겼습니다(CC BY-SA 4.0, 2026-12-09 기준).
-- `day08_hw_00_vibe_rag/data/youth_welfare_2026.pdf`: 보건복지부, 한국사회보장정보원 「2026 나에게 힘이 되는 복지서비스」 분권(청년층, 2026. 6.)의 20~42쪽 발췌입니다. 국가가 업무상 작성해 공표한 공공저작물(저작권법 제24조의2)이라 출처를 밝혀 씁니다. 자세한 출처는 같은 폴더의 `data/SOURCE.md`
-- `day08_hw_03_movie_vibe`의 영화 데이터: 학생이 TMDB(The Movie Database) API로 직접 모읍니다. 대화 화면 아래에 "This product uses the TMDB API but is not endorsed or certified by TMDB."를 둡니다. 자세한 출처는 같은 폴더의 `data/SOURCE.md`
+- `day08_hw_00_vibe_rag/data/youth_welfare_2026.pdf`: 보건복지부, 한국사회보장정보원 「2026 나에게 힘이 되는 복지서비스」 분권(청년층, 2026. 6.)의 20~42쪽 발췌입니다. 국가가 업무상 작성해 공표한 공공저작물(저작권법 제24조의2)이라 출처를 밝혀 씁니다. 자세한 출처는 과제 README
+- `day08_hw_03_movie_vibe`의 영화 데이터: 학생이 TMDB(The Movie Database) API로 직접 모읍니다. 대화 화면 아래에 "This product uses the TMDB API but is not endorsed or certified by TMDB."를 둡니다. 자세한 출처는 과제 README
 - 노트북의 사내 FAQ(가상 회사 "예시 회사")와 `data/hw/library_guide.pdf`: 수업용으로 만든 가상 자료입니다.
 - `data/example/report_excerpt.pdf`: 카카오 2025년(제31기) 사업보고서에서 28, 29, 41, 71, 72쪽을 발췌한 PDF입니다. 출처: 금융감독원 전자공시시스템(DART), 수집일 2026-12-03
 - `data/example/parsed_elements.json`: 위 PDF를 미리 문서 파싱해 둔 요소 목록입니다.
