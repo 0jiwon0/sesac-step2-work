@@ -1,8 +1,8 @@
 """8일차 제공 도구: 청크 테이블을 한 번에 만듭니다.
 
-터미널에서 실행합니다.
-  uv run python prepare_db.py          테이블이 없으면 만들고, 있으면 "이미 있습니다"만 알립니다.
-  uv run python prepare_db.py --reset  테이블을 지우고 다시 만듭니다(적재한 청크도 지워집니다).
+8일차 폴더의 터미널에서 실행합니다.
+  uv run python -m utils.prepare_db          테이블이 없으면 만들고, 있으면 "이미 있습니다"만 알립니다.
+  uv run python -m utils.prepare_db --reset  테이블을 지우고 다시 만듭니다(적재한 청크도 지워집니다).
 vector 확장은 테이블을 만드는 함수가 함께 켭니다. 이 파일은 고치지 않습니다.
 """
 
@@ -10,7 +10,7 @@ import sys
 
 from langchain_postgres import Column
 
-from db_tools import TABLE, connect_db, table_exists
+from utils.db_tools import TABLE, connect_db, table_exists
 
 METADATA_COLUMNS = [
     Column("company", "TEXT"),

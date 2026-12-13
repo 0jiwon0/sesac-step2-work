@@ -1,4 +1,4 @@
-"""앱 설정: 적재할 PDF, 쪽 번호 대응표, 제도 이름 대응표, 청크 크기, 표 이름, 모델 이름과 .env 의 키를 한 곳에 모읍니다.
+"""앱 설정: 적재할 PDF, 쪽 번호 대응표, 제도 이름 대응표, 청크 크기, 테이블 이름, 모델 이름과 .env 의 키를 한 곳에 모읍니다.
 
 내 PDF 로 바꾸려면 PDF_PATH 와 PAGES_PATH 를 고치고 TOPICS 를 {} 로 비운 뒤 벡터 DB 구축을 다시 실행합니다.
 대응표 파일이 없으면 PDF 쪽(1부터)을 쓰고, TOPICS 가 비어 있으면 청크에 제도 이름을 붙이지 않습니다.
@@ -26,7 +26,7 @@ for name in TOPICS.values():
 CHUNK_SIZE = 300  # 청크 하나의 최대 글자 수
 CHUNK_OVERLAP = 50  # 이웃한 청크가 나눠 갖는 글자 수(겹침)
 
-TABLE_NAME = "app_chunks"  # 청크를 저장할 표 이름. 노트북의 chunks 표와 섞이지 않게 따로 둡니다
+TABLE_NAME = "app_chunks"  # 청크를 저장할 테이블 이름. 노트북의 chunks 테이블과 섞이지 않게 따로 둡니다
 VECTOR_SIZE = 1024  # solar-embedding-2 벡터의 숫자 개수
 TOP_K = 3  # 검색 화면의 찾을 청크 수 기본값(상위 k)
 

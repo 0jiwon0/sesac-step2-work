@@ -4,12 +4,12 @@
   uv run python check_hw03.py      모든 단계를 확인합니다
   uv run python check_hw03.py 5    5단계만 확인합니다(1~8)
 
-TMDB 나 다른 API 를 부르지 않고, 벡터 DB 에 접속하지 않으며, 화면을 띄우지 않습니다. outputs/ 의 파일, streamlit_app.py, notes.md 만 읽습니다.
+TMDB 나 다른 API 를 부르지 않고, 벡터 DB 에 접속하지 않으며, 화면을 띄우지 않습니다. outputs/ 의 파일, streamlit_app.py, README.md 만 읽습니다.
 - 1단계와 7단계는 이 폴더의 파일에 API 키처럼 보이는 글(TMDB 읽기 전용 토큰이나 32자리 API 키 꼴)이 없는지도 봅니다.
 - 5, 6단계는 필터를 걸어 찾은 결과가 모두 filter 조건에 맞는지 봅니다. 판정하지 못하는 조건은 눈으로 확인하라고 안내합니다.
 - 미션마다 확인하는 질문 수는 README 03절의 기본안(필수 미션) 기준이고, 맨 위 SEARCH_MINIMUM, ANSWER_MINIMUM 에 있습니다.
 - 7단계는 streamlit_app.py 의 코드를 읽기만 합니다(실행하지 않음). 화면은 직접 띄워 확인합니다.
-- 8단계는 notes.md 의 빈 칸을 셉니다(칸 이름 다음 줄에 들여 쓴 글은 그 칸의 값으로 칩니다).
+- 8단계는 README.md 의 "내 선택 기록", "평가 기록" 칸에서 빈 칸을 셉니다(칸 이름 다음 줄에 들여 쓴 글은 그 칸의 값으로 칩니다).
 """
 
 import ast
@@ -27,6 +27,8 @@ NOTICE = "This product uses the TMDB API but is not endorsed or certified by TMD
 # 미션마다 저장할 질문 수의 하한입니다(README 03절의 기본안). 강사가 필수 미션을 바꾸면 이 두 줄만 고칩니다
 SEARCH_MINIMUM = {"A": 1, "B": 2, "C": 2}  # 5단계 search_results.json 의 미션 A, B, C 질문 수(0 이면 확인하지 않음)
 ANSWER_MINIMUM = {"questions": 3, "filtered": 2}  # 6단계 answers.json 의 질문 수와 그 가운데 필터가 걸린 질문 수(미션 D, E)
+RECORD_TITLES = ("**내 선택 기록**", "**평가 기록**")  # README.md 에서 학생이 채우는 기록 칸 묶음의 제목
+RECORD_COUNT = 8  # 1~7단계의 내 선택 기록 7곳과 8단계의 평가 기록 1곳
 KEY_PATTERNS = [re.compile(r"eyJ[A-Za-z0-9_-]{30,}"), re.compile(r"(?<![0-9a-fA-F])[0-9a-f]{32}(?![0-9a-fA-F])")]
 
 
@@ -374,7 +376,7 @@ def step6():
         filtered += bool(row["filter"])
         print(f"{row['question']} | {row['query']} | {json.dumps(row['filter'], ensure_ascii=False)} | {len(row['movies'])} | {'눈으로 확인' if wrong is None else wrong} | {titles}")
     if len(rows) < ANSWER_MINIMUM["questions"]:
-        problems.append(f"질문이 {len(rows)}개입니다. requirements.md 의 질문 {ANSWER_MINIMUM['questions']}개 이상을 저장합니다")
+        problems.append(f"질문이 {len(rows)}개입니다. README 6단계의 내 선택 기록에 적은 질문 {ANSWER_MINIMUM['questions']}개 이상을 저장합니다")
     if filtered < ANSWER_MINIMUM["filtered"]:
         problems.append(f"필터가 걸린 질문이 {filtered}개입니다. 조건이 들어간 질문 {ANSWER_MINIMUM['filtered']}개 이상을 넣습니다")
     return report(6, "조건 뽑기와 추천 답", problems)
@@ -410,8 +412,24 @@ def step7():
     return report(7, "대화 화면", problems)
 
 
+def record_blocks(text):
+    """README.md 에서 기록 칸 묶음을 (절 제목, 칸 줄 목록)으로 돌려줍니다. 묶음은 다음 굵은 글씨 제목, 절 제목, 힌트 접기 앞에서 끝납니다."""
+    blocks, section, current = [], "", None
+    for line in text.splitlines():
+        if line.startswith("#"):
+            section = line.lstrip("#").strip()
+        if line.strip() in RECORD_TITLES:
+            current = []
+            blocks.append((section, current))
+        elif current is not None and line.startswith(("#", "**", "<details")):
+            current = None
+        elif current is not None:
+            current.append(line)
+    return blocks
+
+
 def empty_fields(text):
-    """notes.md 에서 값이 빈 칸("- 칸 이름:" 뒤가 빈 줄)을 돌려줍니다. 다음 줄에 더 들여 쓴 글이 있으면 그 칸의 값으로 칩니다."""
+    """기록 칸 글에서 값이 빈 칸("- 칸 이름:" 뒤가 빈 줄)을 돌려줍니다. 다음 줄에 더 들여 쓴 글이 있으면 그 칸의 값으로 칩니다."""
     lines = text.splitlines()
     empty = []
     for n, line in enumerate(lines):
@@ -425,13 +443,21 @@ def empty_fields(text):
 
 
 def step8():
-    """notes.md: 단계마다 적은 선택 기록과 평가 기록에서 비어 있는 칸을 셉니다."""
-    path = HERE / "notes.md"
+    """README.md: 단계마다 적은 내 선택 기록과 8단계 평가 기록에서 비어 있는 칸을 셉니다."""
+    path = HERE / "README.md"
     if not path.exists():
-        return report(8, "선택 기록과 평가 기록", ["notes.md 가 없습니다"])
-    empty = empty_fields(path.read_text(encoding="utf-8"))
-    print(f"notes.md 의 빈 칸 {len(empty)}개")
-    problems = [f"notes.md 에 빈 칸이 {len(empty)}개 있습니다"] if empty else []
+        return report(8, "선택 기록과 평가 기록", ["README.md 가 없습니다"])
+    blocks = record_blocks(path.read_text(encoding="utf-8"))
+    empty = {section: len(empty_fields("\n".join(lines))) for section, lines in blocks}
+    total = sum(empty.values())
+    print(f"README.md 의 기록 칸 묶음 {len(blocks)}곳, 빈 칸 {total}개")
+    if total:
+        print(f"빈 칸이 있는 절: {', '.join(section for section, count in empty.items() if count)}")
+    problems = []
+    if len(blocks) < RECORD_COUNT:
+        problems.append(f"README.md 의 기록 칸 묶음이 {len(blocks)}곳입니다. 1~7단계의 내 선택 기록과 8단계의 평가 기록 {RECORD_COUNT}곳을 지우지 않고 채웁니다")
+    if total:
+        problems.append(f"README.md 의 기록 칸에 빈 칸이 {total}개 있습니다")
     return report(8, "선택 기록과 평가 기록", problems)
 
 

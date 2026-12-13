@@ -1,4 +1,4 @@
-"""벡터 저장소: Supabase(PostgreSQL 과 pgvector)에 연결하고, 청크 표를 만들고, 그 표를 가리키는 store 를 엽니다."""
+"""벡터 저장소: Supabase(PostgreSQL 과 pgvector)에 연결하고, 청크 테이블을 만들고, 그 테이블을 가리키는 store 를 엽니다."""
 
 import psycopg
 from langchain_postgres import Column, PGEngine, PGVectorStore
@@ -25,25 +25,25 @@ def connect_engine():
 
 
 def create_table(engine):
-    """청크 표를 새로 만듭니다. 같은 이름의 표가 있으면 지우고 만들므로 그 안의 행도 함께 지워집니다."""
+    """청크 테이블을 새로 만듭니다. 같은 이름의 테이블이 있으면 지우고 만들므로 그 안의 행도 함께 지워집니다."""
     engine.init_vectorstore_table(
-        table_name=TABLE_NAME,                                                   # 만들 표 이름
+        table_name=TABLE_NAME,                                                   # 만들 테이블 이름
         vector_size=VECTOR_SIZE,                                                 # 벡터 칸에 담을 숫자 개수
-        metadata_columns=[Column("source", "TEXT"), Column("page", "INTEGER"), Column("topic", "TEXT")],  # 열로 따로 둘 메타데이터(출처, 쪽 번호, 제도 이름). 열로 두면 표에서 바로 보이고 메타데이터 필터링 조건이 단순합니다
-        overwrite_existing=True,                                                 # 같은 이름의 표가 있으면 지우고 만듦
+        metadata_columns=[Column("source", "TEXT"), Column("page", "INTEGER"), Column("topic", "TEXT")],  # 열로 따로 둘 메타데이터(출처, 쪽 번호, 제도 이름). 열로 두면 테이블에서 바로 보이고 메타데이터 필터링 조건이 단순합니다
+        overwrite_existing=True,                                                 # 같은 이름의 테이블이 있으면 지우고 만듦
     )
 
 
 def open_store(engine):
-    """청크 표를 가리키는 store 를 만듭니다. 적재(add_documents)와 검색(similarity_search_with_score)에 씁니다."""
-    # TODO 3: 엔진, Solar 임베딩 모델(make_embeddings), 표 이름(TABLE_NAME), 열로 둔 메타데이터(source, page, topic)로 PGVectorStore 를 만들어 돌려줍니다
+    """청크 테이블을 가리키는 store 를 만듭니다. 적재(add_documents)와 검색(similarity_search_with_score)에 씁니다."""
+    # TODO 3: 엔진, Solar 임베딩 모델(make_embeddings), 테이블 이름(TABLE_NAME), 열로 둔 메타데이터(source, page, topic)로 PGVectorStore 를 만들어 돌려줍니다
     raise NotImplementedError("TODO 3: infrastructure/vector_store.py 의 open_store 를 채웁니다")
 
 
 def count_rows():
-    """청크 표의 행 수를 돌려줍니다. 표가 없으면 None 입니다."""
+    """청크 테이블의 행 수를 돌려줍니다. 테이블이 없으면 None 입니다."""
     with psycopg.connect(plain_db_url()) as connection:
-        table = connection.execute("SELECT to_regclass(%s)", ["public." + TABLE_NAME]).fetchone()[0]  # 표가 없으면 None
+        table = connection.execute("SELECT to_regclass(%s)", ["public." + TABLE_NAME]).fetchone()[0]  # 테이블이 없으면 None
         if table is None:
             return None
         return connection.execute(f"SELECT count(*) FROM {TABLE_NAME}").fetchone()[0]

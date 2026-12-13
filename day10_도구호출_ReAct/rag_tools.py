@@ -20,7 +20,7 @@ def get_store():
     if store is None:
         load_dotenv(".env", override=True)
         if not table_exists():
-            raise ValueError("chunks 테이블이 없습니다. 내작업의 8일차 폴더에서 터미널을 열어 uv run python prepare_db.py 를 한 번 실행하고, 8일차 노트북 02 의 응용 1(사업보고서 청크 적재)까지 마친 뒤 다시 실행합니다.")
+            raise ValueError("chunks 테이블이 없습니다. 내작업의 8일차 폴더에서 터미널을 열어 uv run python -m utils.prepare_db 를 한 번 실행하고, 8일차 노트북 03 의 응용 1(사업보고서 청크 적재)까지 마친 뒤 다시 실행합니다.")
         engine = connect_db()
         embeddings = UpstageEmbeddings(model="solar-embedding-2", base_url="https://api.upstage.ai/v1")
         store = PGVectorStore.create_sync(engine=engine, embedding_service=embeddings, table_name=TABLE, metadata_columns=["company", "doc_type", "page"])

@@ -18,9 +18,9 @@ ANSWER_PROMPT = """[역할]
 
 
 def connect():
-    """검색에 쓸 store 와 Solar 채팅 모델을 만듭니다. 청크 표가 없으면 벡터 DB 구축부터 하라고 알립니다."""
+    """검색에 쓸 store 와 Solar 채팅 모델을 만듭니다. 청크 테이블이 없으면 벡터 DB 구축부터 하라고 알립니다."""
     if count_rows() is None:
-        raise ValueError(f"{TABLE_NAME} 표가 없습니다. 8일차 폴더에서 uv run python -m app.presentation.build_db 를 먼저 실행합니다.")
+        raise ValueError(f"{TABLE_NAME} 테이블이 없습니다. 8일차 폴더에서 uv run python -m app.presentation.build_db 를 먼저 실행합니다.")
     return open_store(connect_engine()), make_chat_model()
 
 

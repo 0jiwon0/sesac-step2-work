@@ -4,7 +4,7 @@
   uv run python check_hw00.py      모든 단계를 확인합니다
   uv run python check_hw00.py 3    3단계만 확인합니다(1~7)
 
-API 를 부르거나 데이터베이스에 접속하지 않고 outputs/ 의 파일과 notes.md 만 읽습니다. 7단계는 notes.md 의 빈 칸을 셉니다(칸 이름 다음 줄에 들여 쓴 글은 그 칸의 값으로 칩니다).
+API 를 부르거나 데이터베이스에 접속하지 않고 outputs/ 의 파일과 README.md 만 읽습니다. 7단계는 README.md 의 "내 선택 기록", "평가 기록" 칸에서 빈 칸을 셉니다(칸 이름 다음 줄에 들여 쓴 글은 그 칸의 값으로 칩니다).
 - 정답 청크: 정답 쪽에서 나왔고 정답 낱말이 든 청크입니다.
 - 정답 청크 순위: 검색 결과에서 정답 청크가 처음 나오는 위치(1부터)입니다. 없으면 "없음"입니다.
 - 순위가 낮거나 "없음"이어도 형식이 맞으면 통과입니다. 순위는 내 선택을 비교하는 숫자입니다.
@@ -23,10 +23,12 @@ CHECKS = json.loads((HERE / "data" / "checks.json").read_text(encoding="utf-8"))
 PAGES = json.loads((HERE / "data" / "pages.json").read_text(encoding="utf-8"))
 ORIGINAL_PAGES = set(PAGES.values())  # 원본 쪽 번호 20~42
 SECTIONS = json.loads((HERE / "data" / "sections.json").read_text(encoding="utf-8"))  # 절 이름: [처음 쪽, 마지막 쪽]
+RECORD_TITLES = ("**내 선택 기록**", "**평가 기록**")  # README.md 에서 학생이 채우는 기록 칸 묶음의 제목
+RECORD_COUNT = 7  # 1~6단계의 내 선택 기록 6곳과 7단계의 평가 기록 1곳
 
 
 def normalize(text):
-    """띄어쓰기를 지우고 영문을 소문자로 바꿉니다(score_checks.py 와 같은 방식)."""
+    """띄어쓰기를 지우고 영문을 소문자로 바꿉니다(8일차 폴더 utils/score_checks.py 와 같은 방식)."""
     return "".join(unicodedata.normalize("NFKC", str(text)).split()).casefold()
 
 
@@ -132,7 +134,7 @@ def step4():
         return report(4, "적재", ["outputs/store_info.json 이 없습니다"])
     problems = []
     if not isinstance(info, dict) or not isinstance(info.get("db"), str) or not isinstance(info.get("name"), str) or not isinstance(info.get("count"), int):
-        problems.append('store_info.json 은 {"db": 벡터 DB, "name": 컬렉션이나 표 이름, "count": 적재한 청크 수} 꼴이어야 합니다')
+        problems.append('store_info.json 은 {"db": 벡터 DB, "name": 컬렉션이나 테이블 이름, "count": 적재한 청크 수} 꼴이어야 합니다')
     else:
         chunks = load("chunks.json")
         expected = len(chunks) if isinstance(chunks, list) else None
@@ -302,8 +304,24 @@ def step6():
     return report(6, "근거가 붙은 답", problems)
 
 
+def record_blocks(text):
+    """README.md 에서 기록 칸 묶음을 (절 제목, 칸 줄 목록)으로 돌려줍니다. 묶음은 다음 굵은 글씨 제목, 절 제목, 힌트 접기 앞에서 끝납니다."""
+    blocks, section, current = [], "", None
+    for line in text.splitlines():
+        if line.startswith("#"):
+            section = line.lstrip("#").strip()
+        if line.strip() in RECORD_TITLES:
+            current = []
+            blocks.append((section, current))
+        elif current is not None and line.startswith(("#", "**", "<details")):
+            current = None
+        elif current is not None:
+            current.append(line)
+    return blocks
+
+
 def empty_fields(text):
-    """notes.md 에서 값이 빈 칸("- 칸 이름:" 뒤가 빈 줄)을 돌려줍니다. 다음 줄에 더 들여 쓴 글이 있으면 그 칸의 값으로 칩니다."""
+    """기록 칸 글에서 값이 빈 칸("- 칸 이름:" 뒤가 빈 줄)을 돌려줍니다. 다음 줄에 더 들여 쓴 글이 있으면 그 칸의 값으로 칩니다."""
     lines = text.splitlines()
     empty = []
     for n, line in enumerate(lines):
@@ -317,13 +335,21 @@ def empty_fields(text):
 
 
 def step7():
-    """notes.md: 단계마다 적은 선택 기록과 평가 기록에서 비어 있는 칸을 셉니다."""
-    path = HERE / "notes.md"
+    """README.md: 단계마다 적은 내 선택 기록과 7단계 평가 기록에서 비어 있는 칸을 셉니다."""
+    path = HERE / "README.md"
     if not path.exists():
-        return report(7, "선택 기록과 평가 기록", ["notes.md 가 없습니다"])
-    empty = empty_fields(path.read_text(encoding="utf-8"))
-    print(f"notes.md 의 빈 칸 {len(empty)}개")
-    problems = [f"notes.md 에 빈 칸이 {len(empty)}개 있습니다"] if empty else []
+        return report(7, "선택 기록과 평가 기록", ["README.md 가 없습니다"])
+    blocks = record_blocks(path.read_text(encoding="utf-8"))
+    empty = {section: len(empty_fields("\n".join(lines))) for section, lines in blocks}
+    total = sum(empty.values())
+    print(f"README.md 의 기록 칸 묶음 {len(blocks)}곳, 빈 칸 {total}개")
+    if total:
+        print(f"빈 칸이 있는 절: {', '.join(section for section, count in empty.items() if count)}")
+    problems = []
+    if len(blocks) < RECORD_COUNT:
+        problems.append(f"README.md 의 기록 칸 묶음이 {len(blocks)}곳입니다. 1~6단계의 내 선택 기록과 7단계의 평가 기록 {RECORD_COUNT}곳을 지우지 않고 채웁니다")
+    if total:
+        problems.append(f"README.md 의 기록 칸에 빈 칸이 {total}개 있습니다")
     return report(7, "선택 기록과 평가 기록", problems)
 
 

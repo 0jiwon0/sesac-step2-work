@@ -17,10 +17,10 @@ app/
 ├── domain/                       값의 형식
 │   └── models.py                 검색 결과 SearchHit(제도 이름 포함), 답 Answer(제공)
 └── infrastructure/               외부 도구와 설정
-    ├── settings.py               PDF 경로, 쪽 번호 대응표, 제도 이름 대응, 청크 크기, 표 이름, 모델, .env(제공)
+    ├── settings.py               PDF 경로, 쪽 번호 대응표, 제도 이름 대응, 청크 크기, 테이블 이름, 모델, .env(제공)
     ├── pdf_loader.py             PDF 읽기와 청크 나누기(TODO 1, 2)
     ├── solar.py                  Solar 임베딩 모델과 채팅 모델(제공)
-    └── vector_store.py           Supabase 연결, 표 만들기, store(TODO 3)
+    └── vector_store.py           Supabase 연결, 테이블 만들기, store(TODO 3)
 ```
 
 폴더마다 있는 `__init__.py` 는 그 폴더를 파이썬 패키지로 만드는 파일이라 고치지 않습니다.
@@ -51,18 +51,18 @@ infrastructure    settings.py   pdf_loader.py   solar.py   vector_store.py
 벡터 DB 구축, 그리고 검색과 답 생성은 각각 아래 순서로 진행됩니다.
 
 ```text
-벡터 DB 구축   PDF 읽기 → 청크 나누기 → 쪽 번호, 출처, 제도 이름 붙이기 → 임베딩(문서용) → app_chunks 표에 적재
+벡터 DB 구축   PDF 읽기 → 청크 나누기 → 쪽 번호, 출처, 제도 이름 붙이기 → 임베딩(문서용) → app_chunks 테이블에 적재
 검색과 답 생성 질문(과 고른 제도) → 임베딩(질문용) → 고른 제도의 청크 안에서 가까운 청크 k개(코사인 유사도, 쪽 번호) → 화면 → Solar 의 답(근거 번호)
 ```
 
-이 앱은 문서 파싱(Document Parse) 대신 PyPDFLoader 로 PDF 의 글을 쪽마다 뽑고, 재귀적 나누기(RecursiveCharacterTextSplitter)로 청크를 만듭니다. 청크는 노트북의 `chunks` 표와 섞이지 않게 `app_chunks` 표에 둡니다.
+이 앱은 문서 파싱(Document Parse) 대신 PyPDFLoader 로 PDF 의 글을 쪽마다 뽑고, 재귀적 나누기(RecursiveCharacterTextSplitter)로 청크를 만듭니다. 청크는 노트북의 `chunks` 테이블과 섞이지 않게 `app_chunks` 테이블에 둡니다.
 
 ## 메타데이터 필터링
 
 메타데이터 필터링은 검색할 때 청크의 metadata 값(기업, 문서 종류, 쪽, 주제 등)에 조건을 걸어, 그 조건에 맞는 청크 안에서만 유사도 검색을 하는 것입니다. 유사도는 벡터가 얼마나 가까운지를 나타내고, 필터는 조건에 맞는 청크를 고릅니다. 다른 문서가 섞이지 않게 하거나 특정 쪽, 특정 주제만 찾을 때 씁니다.
 
 - 이 앱은 청크마다 제도 이름을 metadata 의 `topic` 에 붙입니다(원본 25, 26쪽은 시차출퇴근, 49, 50쪽은 선택근무, 71, 72쪽은 재택·원격근무). 대응은 `infrastructure/settings.py` 의 `TOPICS` 한 곳에 있습니다.
-- `topic` 은 `app_chunks` 표의 열(source, page 와 같이)로 둡니다. 열로 두면 Supabase 의 Table Editor 에서 바로 보이고, 거르는 조건이 단순합니다.
+- `topic` 은 `app_chunks` 테이블의 열(source, page 와 같이)로 둡니다. 열로 두면 Supabase 의 Table Editor 에서 바로 보이고, 거르는 조건이 단순합니다.
 - 검색 화면에서 "제도 고르기"로 제도를 고르면 `{"topic": "선택근무"}` 같은 필터 딕셔너리를 `similarity_search_with_score` 의 `filter` 로 넘겨 그 제도의 청크 안에서만 찾습니다. "전체"를 고르면 거르지 않습니다.
 
 ## 실행 방법
@@ -74,7 +74,7 @@ uv run python -m app.presentation.build_db                              # 벡터
 uv run python -m streamlit run app/presentation/streamlit_app.py       # 검색 화면
 ```
 
-- 벡터 DB를 구축할 때는 `app_chunks` 표를 지우고 새로 만든 뒤 청크를 적재합니다. PDF 나 청크 크기를 바꾸면 다시 실행합니다.
+- 벡터 DB를 구축할 때는 `app_chunks` 테이블을 지우고 새로 만든 뒤 청크를 적재합니다. PDF 나 청크 크기를 바꾸면 다시 실행합니다.
 - 기본 PDF 는 `data/together/flexible_work.pdf`(노트북 01 함께 따라 하기와 같은 문서)이고, 쪽 번호는 `data/together/pages.json` 대응표로 매뉴얼 원본 쪽으로 바꿉니다.
 - 내 PDF 로 바꾸려면 `infrastructure/settings.py` 의 `PDF_PATH` 와 `PAGES_PATH` 를 고치고 `TOPICS` 를 `{}` 로 비웁니다(또는 내 PDF 의 쪽과 주제로 다시 적습니다). 대응표 파일이 없으면 PDF 안의 쪽(1부터)을 쓰고, `TOPICS` 가 비어 있으면 제도 고르기에 "전체"만 남습니다.
 
@@ -86,22 +86,22 @@ uv run python -m streamlit run app/presentation/streamlit_app.py       # 검색 
 - [ ] `infrastructure/pdf_loader.py` 구현: PDF 읽기와 청크 나누기
     - [ ] TODO 1 `load_pages`: PyPDFLoader 로 PDF 를 쪽마다 Document 하나로 읽기 `[노트북 01 함께 따라 하기 1-1]`
     - [ ] TODO 2 `split_pages`: 설정의 청크 크기와 겹침으로 RecursiveCharacterTextSplitter 를 만들어 쪽 Document 들을 청크로 나누기 `[노트북 01 함께 따라 하기 1-2, 1-3]`
-- [ ] `infrastructure/vector_store.py` 구현: 청크 표를 가리키는 store
-    - [ ] TODO 3 `open_store`: 엔진, Solar 임베딩 모델, 표 이름, 열로 둔 메타데이터(source, page, topic)로 PGVectorStore 만들기. 표를 만드는 `create_table` 은 제공합니다 `[노트북 03 준비 1-3 데이터베이스 연결]`
+- [ ] `infrastructure/vector_store.py` 구현: 청크 테이블을 가리키는 store
+    - [ ] TODO 3 `open_store`: 엔진, Solar 임베딩 모델, 테이블 이름, 열로 둔 메타데이터(source, page, topic)로 PGVectorStore 만들기. 테이블을 만드는 `create_table` 은 제공합니다 `[노트북 03 준비 1-3 데이터베이스 연결]`
 - [ ] `application/build_service.py` 구현: 벡터 DB 구축 서비스
     - [ ] TODO 4 `label_chunks`: 청크 metadata 의 page 를 원본 쪽 번호로, source 를 PDF 파일 이름으로 바꾸고, TOPICS 대응으로 제도 이름 topic 붙이기 `[노트북 01 함께 따라 하기 1-1, 1-4 / 노트북 03 기초 1-2]`
-    - [ ] TODO 5 `build_vector_db`: PDF 읽기, 청크 나누기, 표 만들기를 차례로 호출하고 store.add_documents 로 적재하기 `[노트북 03 기초 1-3, 1-4 적재]`
-    - [ ] 중간 확인: `uv run python -m app.presentation.build_db` 로 첫 청크, 적재한 청크 수, 표의 행 수가 나오는지 봅니다
+    - [ ] TODO 5 `build_vector_db`: PDF 읽기, 청크 나누기, 테이블 만들기를 차례로 호출하고 store.add_documents 로 적재하기 `[노트북 03 기초 1-3, 1-4 적재]`
+    - [ ] 중간 확인: `uv run python -m app.presentation.build_db` 로 첫 청크, 적재한 청크 수, 테이블의 행 수가 나오는지 봅니다
 - [ ] `application/search_service.py` 구현: 검색과 답 생성 서비스
     - [ ] TODO 6 `search`: 제도(topic)를 골랐으면 필터 딕셔너리를 만들어 similarity_search_with_score 의 filter 로 넘기고(메타데이터 필터링), 가까운 청크 k개의 1 - 거리로 코사인 유사도를 구해 SearchHit 에 담기 `[노트북 03 기초 2 유사도 검색과 메타데이터 필터링]`
     - [ ] TODO 7 `answer`: 근거 번호와 쪽 번호를 붙인 근거 글을 만들어 질문과 함께 보내고, 답 글과 쪽 번호를 Answer 에 담기. 시스템 프롬프트 `ANSWER_PROMPT` 는 제공합니다 `[노트북 03 기초 3-1~3-3 검색 결과로 답하기, 응용 3-1 쪽 번호가 붙은 답]`
-- [ ] 실행 확인: `uv run python -m streamlit run app/presentation/streamlit_app.py` 로 연 화면에서 질문해 검색 결과와 쪽 번호가 나오는지, "Solar 로 근거 번호가 붙은 답 만들기"를 켜면 답 마지막 줄에 근거 번호가 붙는지 봅니다. 화면에 `app_chunks 표가 없습니다` 가 나오면 벡터 DB 구축을 먼저 실행합니다. topic 열을 더하기 전에 만든 `app_chunks` 표가 있으면 `Metadata column, topic, does not exist.` 가 나옵니다. 벡터 DB 구축을 다시 실행하면 표를 지우고 topic 열이 있는 표로 새로 만듭니다
+- [ ] 실행 확인: `uv run python -m streamlit run app/presentation/streamlit_app.py` 로 연 화면에서 질문해 검색 결과와 쪽 번호가 나오는지, "Solar 로 근거 번호가 붙은 답 만들기"를 켜면 답 마지막 줄에 근거 번호가 붙는지 봅니다. 화면에 `app_chunks 테이블이 없습니다` 가 나오면 벡터 DB 구축을 먼저 실행합니다. topic 열을 더하기 전에 만든 `app_chunks` 테이블이 있으면 `Metadata column, topic, does not exist.` 가 나옵니다. 벡터 DB 구축을 다시 실행하면 테이블을 지우고 topic 열이 있는 테이블로 새로 만듭니다
 
 ## 확인할 것
 
 마친 항목은 `[ ]` 안에 알파벳 `v`를 적어 `[v]`로 바꿉니다.
 
-- [ ] 벡터 DB 구축 뒤 출력된 적재한 청크 수와 표의 행 수가 같습니다. Supabase 의 Table Editor 에서 `app_chunks` 표의 행 수로도 확인합니다
+- [ ] 벡터 DB 구축 뒤 출력된 적재한 청크 수와 테이블의 행 수가 같습니다. Supabase 의 Table Editor 에서 `app_chunks` 테이블의 행 수로도 확인합니다
 - [ ] 검색 화면에 아래 질문 3개를 넣고, 검색 결과 1위 청크의 쪽 번호가 질문에 대한 내용이 있는 쪽인지 봅니다
 - [ ] 같은 질문으로 답을 만들고, 답 마지막 줄의 근거 번호가 가리키는 청크에 답의 내용이 있는지 봅니다
 - [ ] 메타데이터 필터링: 셋째 질문을 "전체"로 한 번, "시차출퇴근"으로 한 번 찾습니다. "시차출퇴근"을 고르면 검색 결과가 모두 25, 26쪽 청크(제도 이름 시차출퇴근)인지, 유사도가 "전체"일 때보다 어떻게 달라지는지 봅니다
