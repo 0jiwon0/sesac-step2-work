@@ -94,7 +94,7 @@ uv run python -m streamlit run app/presentation/streamlit_app.py       # 검색 
     - [ ] 중간 확인: `uv run python -m app.presentation.build_db` 로 첫 청크, 적재한 청크 수, 테이블의 행 수가 나오는지 봅니다
 - [ ] `application/search_service.py` 구현: 검색과 답 생성 서비스
     - [ ] TODO 6 `search`: 제도(topic)를 골랐으면 필터 딕셔너리를 만들어 similarity_search_with_score 의 filter 로 넘기고(메타데이터 필터링), 가까운 청크 k개의 1 - 거리로 코사인 유사도를 구해 SearchHit 에 담기 `[노트북 03 기초 2 유사도 검색과 메타데이터 필터링]`
-    - [ ] TODO 7 `answer`: 근거 번호와 쪽 번호를 붙인 근거 글을 만들어 질문과 함께 보내고, 답 글과 쪽 번호를 Answer 에 담기. 시스템 프롬프트 `ANSWER_PROMPT` 는 제공합니다 `[노트북 03 기초 3-1~3-3 검색 결과로 답하기, 응용 3-1 쪽 번호가 붙은 답]`
+    - [ ] TODO 7 `answer`: 근거 번호와 쪽 번호를 붙인 근거 글을 만들어 질문과 함께 보내고, 답 글과 쪽 번호를 Answer 에 담기. 시스템 프롬프트 `ANSWER_PROMPT` 는 제공합니다 `[노트북 03 기초 3-1~3-3 검색 결과로 답하기, 응용 2-1 쪽 번호가 붙은 답]`
 - [ ] 실행 확인: `uv run python -m streamlit run app/presentation/streamlit_app.py` 로 연 화면에서 질문해 검색 결과와 쪽 번호가 나오는지, "Solar 로 근거 번호가 붙은 답 만들기"를 켜면 답 마지막 줄에 근거 번호가 붙는지 봅니다. 화면에 `app_chunks 테이블이 없습니다` 가 나오면 벡터 DB 구축을 먼저 실행합니다. topic 열을 더하기 전에 만든 `app_chunks` 테이블이 있으면 `Metadata column, topic, does not exist.` 가 나옵니다. 벡터 DB 구축을 다시 실행하면 테이블을 지우고 topic 열이 있는 테이블로 새로 만듭니다
 
 ## 확인할 것
