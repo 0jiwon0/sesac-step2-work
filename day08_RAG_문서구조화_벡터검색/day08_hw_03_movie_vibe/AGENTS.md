@@ -45,7 +45,7 @@
 - 실행은 `uv run python 파일이름.py`, 화면은 `uv run python -m streamlit run streamlit_app.py` 로 합니다.
 
 ## 하지 말 것
-- README.md 의 선택 기록을 대신 적거나 README.md 를 고치지 않습니다.
+- README.md 의 기술적 의사결정을 대신 적거나 README.md 를 고치지 않습니다.
 - 결과를 맞추려고 영화 제목을 코드에 적어 넣지 않습니다.
 - 찾지 않은 영화나 근거에 없는 정보를 추천 답에 지어내지 않습니다.
 - `.env` 를 열지 않고, 키 값과 요청 헤더를 코드, 출력, 파일, 화면에 쓰지 않습니다.

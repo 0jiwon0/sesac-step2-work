@@ -40,7 +40,7 @@
 - 실행은 `uv run python 파일이름.py`, 화면은 `uv run python -m streamlit run streamlit_app.py` 로 합니다.
 
 ## 하지 말 것
-- README.md 의 선택 기록을 대신 적거나 README.md 를 고치지 않습니다.
+- README.md 의 기술적 의사결정을 대신 적거나 README.md 를 고치지 않습니다.
 - `data/youth_welfare_2026.pdf` 를 고치지 않고, 쪽 번호 대응이나 절 범위를 따로 파일이나 코드에 적어 두지 않습니다.
 - 평가 문항의 정답 낱말이나 정답 쪽을 코드에 넣어 결과를 맞추지 않습니다.
 - 문서에 없는 내용을 답에 지어내지 않습니다.
