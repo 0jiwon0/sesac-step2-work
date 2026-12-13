@@ -26,7 +26,7 @@
 - TMDB 호출은 `requests` 로 보내고, 엔드포인트와 파라미터는 https://developer.themoviedb.org 에서 확인한 것만 씁니다.
 - 수집은 한 번만 하고 결과를 `outputs/` 에 저장합니다. 뒤 단계는 저장한 파일만 읽습니다.
 
-## LangChain
+## 구현 프레임워크
 - TMDB 호출을 뺀 나머지는 LangChain 으로 만듭니다. 영화 하나를 `Document` 하나로 두고 청크로 나누지 않습니다.
 - LangChain 코드를 쓰기 전에 Context7 MCP 로 최신 문서를 찾아 그 API 로 씁니다. 설치 버전은 저장소 맨 위 `uv.lock` 에 있고, 문서와 다르면 설치 버전에 맞춥니다.
 - 쓸 수 있는 도구입니다. 무엇을 쓸지는 학생이 정합니다.
@@ -37,15 +37,12 @@
 - 필요한 패키지는 저장소 `pyproject.toml` 에 이미 있습니다. 새 패키지가 필요하면 먼저 학생에게 묻습니다.
 
 ## 이 과제의 규칙
-- 다음 단계는 앞 단계의 함수나 출력 파일을 이어 씁니다.
-- 영화는 2026년 개봉작만 모으고, `release_date` 가 모두 2026년인지 확인합니다.
-- Chroma 와 `PGVectorStore` 는 받는 메타데이터 값과 필터 연산자가 다릅니다. 메타데이터를 정할 때 학생이 고를 벡터 DB 가 받는지 함께 확인합니다.
-- 필터를 건 검색과 걸지 않은 검색의 결과를 함께 보여 줍니다.
-- 대화 화면은 `streamlit_app.py` 에 이어 만들고, 답을 만드는 자리에서는 6단계 추천 함수를 부르기만 합니다. 검색과 프롬프트 코드는 화면 파일에 넣지 않습니다.
-- 대화 화면 아래의 TMDB 출처 문구를 지우지 않습니다.
-- Supabase 를 쓰면 이 과제용 새 테이블을 만들고, 8일차의 `chunks` 테이블은 건드리지 않습니다. Chroma 는 `chroma_db/` 에 저장합니다.
-- 실행은 이 폴더에서 `uv run python 파일이름.py`, 화면은 `uv run python -m streamlit run streamlit_app.py` 로 합니다.
-- 코드는 쉽게 쓰고, 핵심 줄에만 짧은 한국어 주석을 답니다. try/except 는 학생이 요청할 때만 넣습니다.
+- 앞 단계의 함수와 출력 파일을 이어 씁니다.
+- 영화는 `release_date` 가 2026년인 개봉작만 모읍니다.
+- 메타데이터 값과 필터 연산자는 고른 벡터 DB 가 받는지 확인하고 정합니다.
+- 대화 화면은 `streamlit_app.py` 에서 6단계 추천 함수를 부르기만 하고, 화면 아래의 TMDB 출처 문구는 지우지 않습니다.
+- Supabase 는 새 테이블을 만들고 8일차 `chunks` 테이블은 건드리지 않습니다. Chroma 는 `chroma_db/` 에 저장합니다.
+- 실행은 `uv run python 파일이름.py`, 화면은 `uv run python -m streamlit run streamlit_app.py` 로 합니다.
 
 ## 하지 말 것
 - README.md 의 선택 기록을 대신 적거나 README.md 를 고치지 않습니다.
