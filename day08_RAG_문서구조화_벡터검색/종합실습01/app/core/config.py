@@ -1,4 +1,4 @@
-"""설정: PDF 경로, 쪽 번호 대응, 제도 이름 대응, 테이블 이름, 모델 이름, 청크 크기를 한 곳에 모읍니다."""
+"""설정: PDF 경로, 쪽 번호 대응, 테이블 이름, 모델 이름, 청크 크기를 한 곳에 모읍니다."""
 
 import os
 from pathlib import Path
@@ -13,11 +13,6 @@ PROJECT_DIR = Path(__file__).resolve().parents[2]  # app/core/config.py 에서 �
 PDF_PATH = PROJECT_DIR / "data" / "flexible_work.pdf"  # 실행 위치와 상관없이 이 파일 기준으로 찾습니다
 
 PAGES = {1: 25, 2: 26, 3: 49, 4: 50, 5: 71, 6: 72}  # 발췌 PDF 의 쪽(1부터)에서 매뉴얼 원본 쪽으로
-TOPICS = {25: "시차출퇴근", 26: "시차출퇴근", 49: "선택근무", 50: "선택근무", 71: "재택·원격근무", 72: "재택·원격근무"}  # 원본 쪽에서 제도 이름(metadata 의 topic)으로
-TOPIC_NAMES = []  # 화면에서 고를 제도 이름(겹치지 않게 나온 순서대로)
-for name in TOPICS.values():
-    if name not in TOPIC_NAMES:
-        TOPIC_NAMES.append(name)
 
 CHUNK_SIZE = 300  # 청크 하나의 최대 글자 수
 CHUNK_OVERLAP = 50  # 이웃한 청크가 나눠 갖는 글자 수(겹침)

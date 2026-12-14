@@ -26,12 +26,11 @@ def connect():
     return store, llm
 
 
-def search(store, question, k, topic=None):
-    """질문과 가까운 청크 k개를 (Document, 코사인 유사도) 리스트로 돌려줍니다. topic 을 주면 그 제도의 청크 안에서만 찾습니다."""
-    # TODO 5: 제도 필터를 걸어 질문과 가까운 청크를 찾습니다
-    # 1) topic 이 있으면 {"topic": topic} 필터 딕셔너리를, 없으면 None 을 만듭니다
-    # 2) store 의 similarity_search_with_score 에 질문, k, 필터를 넘겨 (청크, 거리) 짝을 받습니다
-    # 3) 짝마다 (청크, 1 - 거리) 를 리스트에 모아 돌려줍니다
+def search(store, question, k):
+    """질문과 가까운 청크 k개를 (Document, 코사인 유사도) 리스트로 돌려줍니다."""
+    # TODO 5: 질문과 가까운 청크를 찾습니다
+    # 1) store 의 similarity_search_with_score 에 질문과 k 를 넘겨 (청크, 거리) 짝을 받습니다
+    # 2) 짝마다 (청크, 1 - 거리) 를 리스트에 모아 돌려줍니다
     raise NotImplementedError("TODO 5: app/services/search.py 의 search 를 채웁니다")
 
 

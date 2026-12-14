@@ -16,10 +16,10 @@ def connect_engine():
 def create_table(engine):
     """청크 테이블을 새로 만듭니다. 같은 이름의 테이블이 있으면 지우고 만들므로 그 안의 행도 함께 지워집니다."""
     engine.init_vectorstore_table(
-        table_name=TABLE_NAME,                                                                             # 만들 테이블 이름
-        vector_size=VECTOR_SIZE,                                                                           # 벡터 칸에 담을 숫자 개수
-        metadata_columns=[Column("source", "TEXT"), Column("page", "INTEGER"), Column("topic", "TEXT")],  # 열로 따로 둘 메타데이터(출처, 쪽 번호, 제도 이름)
-        overwrite_existing=True,                                                                           # 같은 이름의 테이블이 있으면 지우고 만듦
+        table_name=TABLE_NAME,                                                       # 만들 테이블 이름
+        vector_size=VECTOR_SIZE,                                                     # 벡터 칸에 담을 숫자 개수
+        metadata_columns=[Column("source", "TEXT"), Column("page", "INTEGER")],  # 열로 따로 둘 메타데이터(출처, 쪽 번호)
+        overwrite_existing=True,                                                     # 같은 이름의 테이블이 있으면 지우고 만듦
     )
 
 
@@ -27,5 +27,5 @@ def open_store(engine):
     """청크 테이블을 가리키는 store 를 만듭니다. 적재(add_documents)와 검색(similarity_search_with_score)에 씁니다."""
     # TODO 1: Solar 임베딩 모델을 만들고 청크 테이블을 가리키는 PGVectorStore 를 만들어 돌려줍니다
     # 1) UpstageEmbeddings 로 설정의 임베딩 모델 이름, API 주소, 키를 넣어 임베딩 모델을 만듭니다
-    # 2) PGVectorStore.create_sync 에 엔진, 임베딩 모델, 테이블 이름, 열로 둔 메타데이터(source, page, topic)를 넣어 store 를 만들어 돌려줍니다
+    # 2) PGVectorStore.create_sync 에 엔진, 임베딩 모델, 테이블 이름, 열로 둔 메타데이터(source, page)를 넣어 store 를 만들어 돌려줍니다
     raise NotImplementedError("TODO 1: app/db/vector_store.py 의 open_store 를 채웁니다")
