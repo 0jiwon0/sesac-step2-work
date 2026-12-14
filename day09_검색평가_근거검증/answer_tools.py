@@ -1,6 +1,6 @@
 """9일차 답 도구: 검색된 문서로 답을 만듭니다.
 
-answer_basic 은 8일차 방식의 답(기준선)이고, answer_grounded 는 근거 답변 시스템 프롬프트(GROUNDED_PROMPT)로 답합니다.
+answer_basic 은 8일차 방식의 답(베이스라인)이고, answer_grounded 는 근거 답변 시스템 프롬프트(GROUNDED_PROMPT)로 답합니다.
 두 함수 모두 같은 형식으로 검색된 문서를 보내므로, 답이 달라지는 까닭은 시스템 프롬프트뿐입니다.
 """
 
@@ -52,7 +52,7 @@ def _answer(prompt, question, docs):
 
 
 def answer_basic(question, docs):
-    """8일차 방식(BASIC_RULE)으로 답합니다. 확인 불가 규칙이 없는 기준선입니다."""
+    """8일차 방식(BASIC_RULE)으로 답합니다. 확인 불가 규칙이 없는 베이스라인입니다."""
     return _answer(BASIC_RULE, question, docs)
 
 
