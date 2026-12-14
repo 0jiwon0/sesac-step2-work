@@ -2,45 +2,48 @@
 
 노트북 03 에서 하나씩 만들어 본 검색 방법을 함수로 묶었습니다. 부록과 과제에서도 가져와 씁니다.
 - store 를 비우면 drug_store.get_store() 로 의약품 안내문 테이블(drug_docs)에서 찾습니다.
-- 하이브리드 검색은 PostgreSQL 전문 검색을 쓰므로 Supabase 의 PGVectorStore 에서만 됩니다.
+- 하이브리드 검색은 PostgreSQL 전문 검색을 쓰므로 Supabase 의 PGVectorStore 에서만 됩니다. 키워드 검색어는 형태소 분석기 Kiwi 로 뽑습니다(LLM 을 부르지 않음).
 - 리랭커 모델은 RERANK_MODEL 한 줄로 바꿉니다. 처음 부를 때 Hugging Face 에서 내려받습니다.
 """
 
-from langchain_core.messages import HumanMessage, SystemMessage
+from kiwipiepy import Kiwi
 from langchain_postgres.v2.hybrid_search_config import HybridSearchConfig, reciprocal_rank_fusion
-from langchain_upstage import ChatUpstage
-
-from db_tools import load_env
 
 RERANK_MODEL = "dragonkue/bge-reranker-v2-m3-ko"  # 리랭커 모델: bge-reranker-v2-m3 를 한국어 데이터로 더 학습한 모델(5억 6,800만 개 파라미터, 약 2.1GB)
 CANDIDATES = 10  # 리랭킹 앞에 넉넉히 뽑는 후보 수
 SETTINGS = ["기법 없음", "하이브리드만", "리랭킹만", "둘 다"]
 
-KEYWORD_PROMPT = """[역할]
-당신은 문서 검색을 돕는 검색어 작성자입니다.
 
-[할 일]
-질문 문장에서 낱말 1~2개를 골라 그대로 옮겨 적습니다. 찾을 문서에도 글자 그대로 적혀 있을 낱말을 고릅니다.
-- 제품 이름, 병 이름, 성분 이름처럼 고유한 이름이 있으면 그 이름 하나만 고릅니다. 이름이 여럿이면 처음 나오는 이름을 고릅니다.
-- 질문에 없는 낱말은 쓰지 않습니다.
-- 낱말 끝에 붙은 조사(은, 는, 이, 가, 을, 를, 에, 에도)는 떼고 씁니다.
-
-[출력 형식]
-고른 낱말만 띄어쓰기로 구분해 한 줄로 씁니다. 따옴표와 문장 부호는 붙이지 않습니다."""
-
-_llm = None  # 처음 make_keywords 를 부를 때 만듭니다
+_kiwi = None  # 처음 nouns 를 부를 때 만드는 형태소 분석기
+_texts = None  # 낱말이 몇 건의 안내문에 나오는지 셀 때 쓰는 안내문 글
 _reranker = None  # 처음 load_reranker 를 부를 때 내려받습니다
 
 
-def make_keywords(question):
-    """질문에서 문서에 글자 그대로 나올 핵심 낱말 1~2개를 Solar 로 뽑아 키워드 검색어로 돌려줍니다."""
-    global _llm
-    if _llm is None:
-        load_env()  # 9일차 폴더와 그 위 폴더의 .env 를 읽습니다
-        _llm = ChatUpstage(model="solar-mini-4-5", base_url="https://api.upstage.ai/v1", temperature=0)
-    response = _llm.invoke([SystemMessage(KEYWORD_PROMPT), HumanMessage(question)])
-    words = [word for word in response.content.split() if word in question]  # 질문에 없는 낱말은 버립니다
-    return " ".join(words[:2])
+def nouns(question):
+    """질문을 형태소 분석기 Kiwi 로 나눠 명사(일반 명사 NNG, 고유 명사 NNP)만 돌려줍니다."""
+    global _kiwi
+    if _kiwi is None:
+        _kiwi = Kiwi()
+    return [token.form for token in _kiwi.tokenize(question) if token.tag in ("NNG", "NNP")]
+
+
+def make_keywords(question, texts=None):
+    """질문의 명사 가운데 가장 적은 문서에 나오는 명사 하나를 키워드 검색어로 돌려줍니다.
+
+    PostgreSQL 전문 검색(plainto_tsquery)은 검색어의 낱말이 모두 들어 있어야 맞으므로 낱말 하나만 넘깁니다.
+    문서 수는 그 명사의 글자가 문서에 들어 있는지로 셉니다(texts 를 비우면 의약품 안내문 394건).
+    한계: pg_catalog.simple 은 공백과 문장 부호로만 나누고 조사를 떼지 않으므로, 문서에 조사가 붙은 꼴(예: 홍색음선에)로만
+    나오는 명사는 키워드 검색이 찾지 못합니다. 문서도 Kiwi 명사로 나누는 BM25(노트북 03 기초 4)에는 이 한계가 없습니다.
+    """
+    global _texts
+    if texts is None:
+        if _texts is None:
+            from drug_store import load_docs
+            _texts = [doc.page_content for doc in load_docs()]
+        texts = _texts
+    counts = {noun: sum(noun in text for text in texts) for noun in nouns(question)}  # 명사마다 그 명사가 든 문서 수
+    found = [noun for noun, count in counts.items() if count > 0]  # 문서에 한 번이라도 나오는 명사만
+    return min(found, key=lambda noun: counts[noun]) if found else ""  # 가장 드문 명사
 
 
 def _store(store):
