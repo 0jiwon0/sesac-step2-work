@@ -25,7 +25,7 @@
   - 임베딩: `UpstageEmbeddings` 의 `solar-embedding-2`, `HuggingFaceEmbeddings` 의 `hotchpotch/bekko-embedding-v1-a25m`
   - 벡터 DB: `Chroma`, Supabase 의 `PGVectorStore`
   - 답과 조건 뽑기: `ChatUpstage` 의 `solar-mini-4-5`, `ChatPromptTemplate`, `with_structured_output`
-  - 평가: DeepEval 의 `Synthesizer`, `LLMTestCase`, `evaluate`, 지표 클래스와 `GEval`. 판사 모델은 `solar-mini-4-5` 를 `DeepEvalBaseLLM` 으로 감싸 넘깁니다
+  - 평가: DeepEval 의 `Synthesizer`, `LLMTestCase`, `evaluate`, 지표 클래스와 `GEval`. 판사 모델은 `solar-pro-4` 를 `DeepEvalBaseLLM` 으로 감싸 넘기고, 판정 JSON 이 깨지면 `solar-mini-4-5` 로 다시 묻습니다
   - 검색 개선: `BM25Retriever`, `EnsembleRetriever`, sentence-transformers 의 `CrossEncoder`
   - 빠른 확인: `langchain_typesafe` 의 `TypeSafeClassifier` 와 `Noul`. 모델은 `jev`, 키는 `TIMELY_API_KEY`, 주소는 `https://api.timelyrouter.ai` 입니다
   - 화면: `streamlit`
