@@ -30,6 +30,8 @@ dependencies = [
     "deepeval==4.3.2",
     "rank-bm25>=0.2.2",
     "langchain-classic>=1.0",
+    # day09: DeepEval 의 Jev 판정(JevEval, TypeSafeModel)
+    "typesafe-sdk>=0.7.6",
     # day11: LangGraph 그래프와 체크포인터
     "langgraph>=1.2",
     "langgraph-checkpoint-sqlite>=3.1",
