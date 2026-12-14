@@ -65,4 +65,5 @@ def jev_check(goldens, answers, docs_list, jev=None, tries=3, wait=30):
         picked = [(golden, answer, docs) for golden, answer, docs in zip(goldens, answers, docs_list) if golden["id"] in failed]
         again = run_goldens([p[0] for p in picked], [p[1] for p in picked], [p[2] for p in picked], metrics, max_concurrent=5)
         table = pd.concat([table[~table["문항"].isin(failed)], again]).sort_values(["문항", "지표"]).reset_index(drop=True)
+    table["점수"] = pd.to_numeric(table["점수"], errors="coerce")  # 다시 잰 표를 이어 붙여도 숫자 열로 둡니다
     return table

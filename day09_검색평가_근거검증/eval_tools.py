@@ -237,7 +237,9 @@ def run_metrics(cases, metrics, max_concurrent=3):
         for data in test.metrics_data or []:
             rows.append({"문항": int(test.name), "지표": _ragas_name(data.name), "점수": data.score,
                          "통과": data.success, "이유": data.reason or data.error})
-    return pd.DataFrame(rows).sort_values(["문항", "지표"]).reset_index(drop=True)
+    table = pd.DataFrame(rows, columns=["문항", "지표", "점수", "통과", "이유"])
+    table["점수"] = pd.to_numeric(table["점수"], errors="coerce")  # 판정이 실패한 칸(None)이 있어도 숫자 열로 둡니다(반올림, 평균이 되게)
+    return table.sort_values(["문항", "지표"]).reset_index(drop=True)
 
 
 def run_goldens(goldens, answers, docs_list, metrics, max_concurrent=3):
