@@ -68,11 +68,12 @@ def get_store():
         engine.init_vectorstore_table(table_name=DRUG_TABLE,
                                       vector_size=1024,  # solar-embedding-2 벡터 길이
                                       metadata_columns=[Column(name, "TEXT") for name in METADATA_COLUMNS])
-    _store = PGVectorStore.create_sync(engine=engine, embedding_service=make_embeddings(),
-                                       table_name=DRUG_TABLE, metadata_columns=METADATA_COLUMNS)
+    store = PGVectorStore.create_sync(engine=engine, embedding_service=make_embeddings(),
+                                      table_name=DRUG_TABLE, metadata_columns=METADATA_COLUMNS)
     if rows != len(docs):
-        _store.add_documents(docs, ids=doc_ids(docs))
+        store.add_documents(docs, ids=doc_ids(docs))  # 같은 id 는 덮어쓰므로 중간에 실패해도 다시 실행하면 이어서 채웁니다
         print(f"{DRUG_TABLE} 테이블에 안내문 {len(docs)}건을 적재했습니다.")
+    _store = store  # 적재가 끝난 뒤에만 저장해 둡니다(중간에 실패하면 다음 호출에서 다시 적재)
     return _store
 
 
@@ -84,6 +85,7 @@ def memory_store(docs=None):
         store.add_documents(docs)
         return store
     if _memory is None:
-        _memory = InMemoryVectorStore(embedding=make_embeddings())
-        _memory.add_documents(load_docs())
+        store = InMemoryVectorStore(embedding=make_embeddings())
+        store.add_documents(load_docs())  # 요청 한도(429) 등으로 실패하면 여기서 멈춥니다
+        _memory = store  # 다 넣은 뒤에만 저장해 둡니다(실패한 빈 저장소를 다시 돌려주지 않음)
     return _memory
