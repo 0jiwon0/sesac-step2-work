@@ -1,4 +1,4 @@
-"""Streamlit 대화 화면 기본 예시: Solar 와 대화합니다. 9단계에서 답을 만드는 자리에 8단계 답 함수를 연결합니다.
+"""Streamlit 대화 화면 기본 예시: Solar 와 대화합니다. 10단계에서 답을 만드는 자리에 9단계 답 함수를 연결합니다.
 
 이 폴더에서 실행합니다: uv run python -m streamlit run streamlit_app.py
 """
@@ -30,7 +30,7 @@ def load_llm():
 
 def make_reply(messages):
     """지난 대화와 마지막 질문을 받아 답 글을 돌려줍니다."""
-    # TODO 9단계: 아래 두 줄 대신 8단계 답 함수에 마지막 질문 messages[-1]["content"] 를 넘겨, 근거 번호가 붙은 답이나 확인 불가 문장을 돌려줍니다
+    # TODO 10단계: 아래 두 줄 대신 9단계 답 함수에 마지막 질문 messages[-1]["content"] 를 넘겨, 근거 번호가 붙은 답이나 확인 불가 문장을 돌려줍니다
     history = [("system", SYSTEM_PROMPT)] + [(m["role"], m["content"]) for m in messages]  # 시스템 지시 뒤에 지난 대화를 잇습니다
     return load_llm().invoke(history).content  # Solar 의 답 글
 
@@ -38,7 +38,7 @@ def make_reply(messages):
 st.set_page_config(page_title="2026 영화 안내",    # 브라우저 탭에 보이는 제목
                    page_icon=":material/chat:")  # 브라우저 탭에 보이는 아이콘
 st.title("2026 개봉 영화 안내")  # 화면 맨 위 제목
-st.caption("지금은 Solar 가 영화 데이터 없이 답합니다. 9단계에서 8단계 답 함수를 연결하면 근거 번호가 붙은 답을 줍니다.")
+st.caption("지금은 Solar 가 영화 데이터 없이 답합니다. 10단계에서 9단계 답 함수를 연결하면 근거 번호가 붙은 답을 줍니다.")
 
 if "messages" not in st.session_state:  # 처음 열 때만 빈 대화 기록을 만듭니다
     st.session_state.messages = []  # 대화 기록. role 은 user 또는 assistant 입니다

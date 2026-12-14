@@ -24,11 +24,11 @@
 - 쓸 수 있는 도구입니다. 무엇을 쓸지는 학생이 정합니다.
   - 임베딩: `UpstageEmbeddings` 의 `solar-embedding-2`, `HuggingFaceEmbeddings` 의 `hotchpotch/bekko-embedding-v1-a25m`
   - 벡터 DB: `Chroma`, Supabase 의 `PGVectorStore`
-  - 답과 조건 뽑기: `ChatUpstage` 의 `solar-mini-4-5`, `ChatPromptTemplate`, `with_structured_output`
+  - 답과 메타데이터 필터 만들기: `ChatUpstage` 의 `solar-mini-4-5`, `ChatPromptTemplate`, `with_structured_output`
   - 평가: DeepEval 의 `Synthesizer`, `LLMTestCase`, `evaluate`, 지표 클래스와 `GEval`. 판사 모델은 `solar-pro-4` 를 `DeepEvalBaseLLM` 으로 감싸 넘기고, 판정 JSON 이 깨지면 `solar-mini-4-5` 로 다시 묻습니다
   - 하이브리드 검색: 학생이 고른 벡터 DB 에 맞춰 합니다. Chroma 면 `BM25Retriever`(rank-bm25)와 Chroma 검색기를 `EnsembleRetriever` 의 RRF 로, Supabase 의 `PGVectorStore` 면 `HybridSearchConfig` 로 Postgres 전문 검색과 의미 검색을 `reciprocal_rank_fusion` 으로 합칩니다. 한국어 키워드는 형태소 분석기 Kiwi(`kiwipiepy`)로 나눈 명사로 다룹니다
   - 리랭킹: sentence-transformers 의 `CrossEncoder`
-  - 빠른 확인: 4단계와 같은 RAGAS 6지표를 Jev 로 잽니다. DeepEval 지표를 `eval_mode="system_one"` 으로 만들고 Answer Correctness 는 `JevEval` 로 재며, Jev 는 `TypeSafeModel`(모델 `jev`, 키 `TIMELY_API_KEY`, 주소 `https://api.timelyrouter.ai`)로 부릅니다. 판사 모델과 계산이 달라 설정끼리만 견줍니다
+  - 빠른 확인: 5단계 베이스라인과 9단계 설정 비교에서 RAGAS 6지표를 Jev 로도 잽니다. DeepEval 지표를 `eval_mode="system_one"` 으로 만들고 Answer Correctness 는 `JevEval` 로 재며, Jev 는 `TypeSafeModel`(모델 `jev`, 키 `TIMELY_API_KEY`, 주소 `https://api.timelyrouter.ai`)로 부릅니다. 같은 평가 방식끼리만 견줍니다(Jev 는 Jev 와, 판사 모델은 판사 모델과)
   - 화면: `streamlit`
 - 필요한 패키지는 저장소 `pyproject.toml` 에 이미 있습니다. 새 패키지가 필요하면 먼저 학생에게 묻습니다.
 
@@ -39,7 +39,7 @@
 - 사람 이름은 한글, 영어, 원어로 섞여 저장돼 있으니 질문의 이름을 저장된 표기로 맞춥니다.
 - 키는 과제 폴더 위쪽 `.env` 들을 파일 위치 기준으로 읽고, 파일 경로는 실행 위치가 아니라 파일 위치 기준으로 잡습니다.
 - DeepEval 과 Jev 는 동시에 5개까지만 부릅니다.
-- 대화 화면은 `streamlit_app.py` 에서 8단계 답 함수를 부르기만 하고, 화면 아래 TMDB 고지 문장은 지우지 않습니다.
+- 대화 화면은 `streamlit_app.py` 에서 9단계 답 함수를 부르기만 하고, 화면 아래 TMDB 고지 문장은 지우지 않습니다.
 - Supabase 는 새 테이블을 만들고 8일차 `chunks` 테이블은 건드리지 않습니다. Chroma 는 `chroma_db/` 에 저장합니다.
 - 실행은 `uv run python 파일이름.py`, 화면은 `uv run python -m streamlit run streamlit_app.py` 로 합니다.
 

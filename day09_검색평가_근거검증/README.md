@@ -16,7 +16,7 @@
 | 함께 따라 하기 실습 | `day09_02_rag_metrics.ipynb` | 근거로만 답하고 근거가 없거나 부적절하면 답변할 수 없다고 하는 시스템 프롬프트로 RAG 를 완성하고, RAGAS 의 지표 6개(Faithfulness, Answer Relevancy, Answer Correctness, Context Precision, Context Recall, Context Relevancy)를 DeepEval 의 판사 모델(solar-pro-4)로 측정해 베이스라인과 고장 위치를 찾습니다 |
 | 함께 따라 하기 실습 | `day09_03_hybrid_rerank.ipynb` | 형태소 분석기 Kiwi 로 키워드 검색을 해 하이브리드 검색(Supabase 전문 검색, Chroma 와 BM25)을 만들고, 크로스 인코더 리랭킹을 더한 뒤 기법 없음, 하이브리드만, 리랭킹만, 둘 다를 Jev 로 RAGAS 6지표를 측정해 비교합니다 |
 | 선택 자료 | `day09_appendix_prompt_optimization.ipynb` | DeepEval PromptOptimizer(기본 알고리즘 GEPA)로 근거 답변 프롬프트를 자동으로 고치고 전후를 비교합니다 |
-| 과제형 실습 | `day09_hw_01_movie_vibe/` | 과제 01 바이브코딩: 강사가 모아 둔 TMDB 2026년 영화 87편으로 질문 유형별 평가셋, 근거 답변 RAG 와 지표 6개 베이스라인, 질문에서 조건 뽑기, 하이브리드 검색, 리랭킹, 검색 설정 4개 비교까지 Codex 와 단계마다 정해 만들고 대화 화면에 연결합니다. 안내는 폴더의 `README.md` |
+| 과제형 실습 | `day09_hw_01_movie_vibe/` | 과제 01 바이브코딩: 강사가 모아 둔 TMDB 2026년 영화 87편으로 근거 답변 RAG, 질문 유형별 평가셋, 지표 6개 베이스라인, 메타데이터 필터링, 하이브리드 검색, 리랭킹, 검색 설정 4개 비교까지 Codex 와 단계마다 정해 만들고 대화 화면에 연결합니다. 안내는 폴더의 `README.md` |
 | 과제형 실습 | `day09_hw_02_welfare_eval.ipynb` | 과제 02 코드 과제: 8일차 바이브코딩 과제의 청년 복지서비스 안내서로 벡터 DB(Chroma 또는 Supabase pgvector)를 골라 오늘 수업의 순서를 그대로 밟습니다. 단계마다 코드를 채우고 채점 셀로 확인합니다 |
 | 노트북이 쓰는 도구 | `eval_tools.py`, `search_tools.py`, `jev_tools.py`, `answer_tools.py`, `drug_store.py`, `db_tools.py` | 판사 모델과 지표 6개, 검색과 리랭킹, Jev 로 하는 빠른 확인, 답 만들기, 의약품 안내문 적재와 DB 연결입니다. 고치지 않습니다 |
 | 읽기만 | `data/drugs/`, `data/golden_drug.json`, `data/tour/`, `data/welfare/`, `images/` | 의약품 안내문 394건, 수업 골든셋 30문항, 함께 따라 하기의 서울 관광지 안내문, 과제 02 의 PDF, 노트북 그림입니다 |
