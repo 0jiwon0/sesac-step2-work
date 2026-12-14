@@ -26,13 +26,15 @@
   - 벡터 DB: `Chroma`, Supabase 의 `PGVectorStore`
   - 답과 조건 뽑기: `ChatUpstage` 의 `solar-mini-4-5`, `ChatPromptTemplate`, `with_structured_output`
   - 평가: DeepEval 의 `Synthesizer`, `LLMTestCase`, `evaluate`, 지표 클래스와 `GEval`. 판사 모델은 `solar-pro-4` 를 `DeepEvalBaseLLM` 으로 감싸 넘기고, 판정 JSON 이 깨지면 `solar-mini-4-5` 로 다시 묻습니다
-  - 검색 개선: `BM25Retriever`, `EnsembleRetriever`, sentence-transformers 의 `CrossEncoder`
-  - 빠른 확인: `langchain_typesafe` 의 `TypeSafeClassifier` 와 `Noul`. 모델은 `jev`, 키는 `TIMELY_API_KEY`, 주소는 `https://api.timelyrouter.ai` 입니다
+  - 하이브리드 검색: 학생이 고른 벡터 DB 에 맞춰 합니다. Chroma 면 `BM25Retriever`(rank-bm25)와 Chroma 검색기를 `EnsembleRetriever` 의 RRF 로, Supabase 의 `PGVectorStore` 면 `HybridSearchConfig` 로 Postgres 전문 검색과 의미 검색을 `reciprocal_rank_fusion` 으로 합칩니다. 한국어 키워드는 형태소 분석기 Kiwi(`kiwipiepy`)로 나눈 명사로 다룹니다
+  - 리랭킹: sentence-transformers 의 `CrossEncoder`
+  - 빠른 확인: 4단계와 같은 RAGAS 6지표를 Jev 로 잽니다. DeepEval 지표를 `eval_mode="system_one"` 으로 만들고 Answer Correctness 는 `JevEval` 로 재며, Jev 는 `TypeSafeModel`(모델 `jev`, 키 `TIMELY_API_KEY`, 주소 `https://api.timelyrouter.ai`)로 부릅니다. 판사 모델과 계산이 달라 설정끼리만 견줍니다
   - 화면: `streamlit`
 - 필요한 패키지는 저장소 `pyproject.toml` 에 이미 있습니다. 새 패키지가 필요하면 먼저 학생에게 묻습니다.
 
 ## 이 과제의 규칙
 - 앞 단계의 함수와 출력 파일을 이어 씁니다.
+- 골든셋은 질문 유형별로 만들어 문항마다 유형을 적고, 근거 영화 5편 이상에서 30문항 이상(문서 밖 질문 포함)으로 만듭니다.
 - 영화 데이터는 `data/movies_2026.jsonl` 만 읽고 TMDB API 를 부르지 않습니다.
 - 사람 이름은 한글, 영어, 원어로 섞여 저장돼 있으니 질문의 이름을 저장된 표기로 맞춥니다.
 - 키는 과제 폴더 위쪽 `.env` 들을 파일 위치 기준으로 읽고, 파일 경로는 실행 위치가 아니라 파일 위치 기준으로 잡습니다.

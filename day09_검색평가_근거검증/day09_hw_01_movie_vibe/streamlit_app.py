@@ -31,16 +31,16 @@ def load_llm():
 def make_reply(messages):
     """지난 대화와 마지막 질문을 받아 답 글을 돌려줍니다."""
     # TODO 9단계: 아래 두 줄 대신 8단계 답 함수에 마지막 질문 messages[-1]["content"] 를 넘겨, 근거 번호가 붙은 답이나 확인 불가 문장을 돌려줍니다
-    history = [("system", SYSTEM_PROMPT)] + [(m["role"], m["content"]) for m in messages]
-    return load_llm().invoke(history).content
+    history = [("system", SYSTEM_PROMPT)] + [(m["role"], m["content"]) for m in messages]  # 시스템 지시 뒤에 지난 대화를 잇습니다
+    return load_llm().invoke(history).content  # Solar 의 답 글
 
 
 st.set_page_config(page_title="2026 영화 안내",    # 브라우저 탭에 보이는 제목
                    page_icon=":material/chat:")  # 브라우저 탭에 보이는 아이콘
-st.title("2026 개봉 영화 안내")
+st.title("2026 개봉 영화 안내")  # 화면 맨 위 제목
 st.caption("지금은 Solar 가 영화 데이터 없이 답합니다. 9단계에서 8단계 답 함수를 연결하면 근거 번호가 붙은 답을 줍니다.")
 
-if "messages" not in st.session_state:
+if "messages" not in st.session_state:  # 처음 열 때만 빈 대화 기록을 만듭니다
     st.session_state.messages = []  # 대화 기록. role 은 user 또는 assistant 입니다
 
 with st.chat_message("assistant"):  # 말풍선을 쓰는 쪽. assistant 는 답, user 는 질문입니다
@@ -52,13 +52,13 @@ for message in st.session_state.messages:  # 화면이 다시 그려질 때 지�
 
 question = st.chat_input("예: 크리스토퍼 놀란이 감독한 영화는 어떤 이야기야?")  # 입력 칸에 흐리게 보이는 안내 글
 if question:
-    st.session_state.messages.append({"role": "user", "content": question})
+    st.session_state.messages.append({"role": "user", "content": question})  # 질문을 대화 기록에 더합니다
     with st.chat_message("user"):
-        st.markdown(question)
+        st.markdown(question)  # 질문 말풍선
     with st.chat_message("assistant"):
-        with st.spinner("답을 만들고 있습니다"):
+        with st.spinner("답을 만들고 있습니다"):  # 답을 기다리는 동안 도는 표시
             reply = make_reply(st.session_state.messages)
-        st.markdown(reply)
-    st.session_state.messages.append({"role": "assistant", "content": reply})
+        st.markdown(reply)  # 답 말풍선
+    st.session_state.messages.append({"role": "assistant", "content": reply})  # 답도 기록에 더해 다음 화면에 다시 보입니다
 
-st.caption(NOTICE)
+st.caption(NOTICE)  # 화면 아래 TMDB 고지(지우지 않음)
