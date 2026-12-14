@@ -209,8 +209,8 @@ def to_test_case(golden, answer, docs):
 
 
 def _ragas_name(metric_name):
-    """DeepEval 의 지표 이름(Contextual Recall, Answer Correctness [GEval] 등)을 RAGAS 이름으로 바꿉니다."""
-    return metric_name.replace(" [GEval]", "").replace("Contextual", "Context")
+    """DeepEval 의 지표 이름(Contextual Recall, Answer Correctness [GEval], Answer Correctness [JevEval] 등)을 RAGAS 이름으로 바꿉니다."""
+    return re.sub(r" \[(GEval|JevEval)\]$", "", metric_name).replace("Contextual", "Context")
 
 
 def _quiet():
