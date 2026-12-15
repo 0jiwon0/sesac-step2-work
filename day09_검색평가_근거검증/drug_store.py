@@ -41,7 +41,9 @@ def load_docs(path=DOCS_PATH):
 def make_embeddings():
     """.env 의 Upstage 키로 solar-embedding-2 임베딩 모델을 만듭니다."""
     load_env()
-    return UpstageEmbeddings(model="solar-embedding-2", base_url="https://api.upstage.ai/v1")
+    return UpstageEmbeddings(model="solar-embedding-2",  # 임베딩 모델
+                             base_url="https://api.upstage.ai/v1",  # Upstage API 주소
+                             max_retries=6)  # 요청 한도(429)에 걸리면 기다렸다가 6번까지 다시 보냅니다
 
 
 def doc_ids(docs):
